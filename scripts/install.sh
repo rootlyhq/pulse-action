@@ -64,8 +64,11 @@ if [ "${expected}" != "${actual}" ]; then
 fi
 
 mkdir -p "${install_dir}"
-if [ "${ext}" = "zip" ]; then
+if [ "${ext}" = "zip" ] && command -v unzip >/dev/null 2>&1; then
   unzip -oq "${work_dir}/${archive}" "${bin}" -d "${install_dir}"
+elif [ "${ext}" = "zip" ]; then
+  # Windows runners may lack unzip; the bundled bsdtar reads zip archives.
+  "$(cygpath -u "${SYSTEMROOT:-C:\\Windows}")/System32/tar.exe" -xf "$(cygpath -w "${work_dir}/${archive}")" -C "$(cygpath -w "${install_dir}")" "${bin}"
 else
   tar -xzf "${work_dir}/${archive}" -C "${install_dir}" "${bin}"
 fi
